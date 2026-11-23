@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [{"Name": "Vishnu Kyatannawar"}],
+        "Category": "System Information",
+        "Description": "Unofficial. Your Claude plan limits (session, week, model limits) in the panel, coloured by pace, using Claude Code's login.",
+        "Icon": "speedometer",
+        "Id": "io.github.vishnu_kyatannawar.claudeusage",
+        "License": "MIT",
+        "Name": "Claude Usage",
+        "Version": "0.1.0",
+        "Website": "https://github.com/vishnu-kyatannawar/kde-claude-usage"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

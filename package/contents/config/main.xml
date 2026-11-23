@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Same keys and defaults as gnome-claude-usage's gschema (camelCase for KConfigXT), plus paceHours=budget. -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="numberMode" type="String"><default>used</default></entry>
+    <entry name="colorEnabled" type="Bool"><default>true</default></entry>
+    <entry name="showLimits" type="String"><default>auto</default></entry>
+    <entry name="paceHours" type="String"><default>work</default></entry>
+    <entry name="workDays" type="StringList"><default>mon,tue,wed,thu,fri</default></entry>
+    <entry name="workStart" type="Int"><default>9</default></entry>
+    <entry name="workEnd" type="Int"><default>19</default></entry>
+    <entry name="amberAt" type="Int"><default>95</default></entry>
+    <entry name="modelColour" type="String"><default>amber</default></entry>
+    <entry name="countdownMode" type="String"><default>always</default></entry>
+    <entry name="timeStyle" type="String"><default>remaining</default></entry>
+    <entry name="refreshMinutes" type="Int"><default>5</default></entry>
+    <!-- Plan-limit percentages and reset times of the last fetch (never the token), so a restart shows them -->
+    <entry name="lastUsage" type="String"><default></default></entry>
+  </group>
+</kcfg>

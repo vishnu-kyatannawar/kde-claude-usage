@@ -1,0 +1,33 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - run: sudo apt-get update && sudo apt-get install -y python3-pytest
+      - run: TZ=Asia/Kolkata node --test tests/limits.test.mjs
+      - run: python3 -m pytest -q tests/fetch_test.py
+      - run: python3 -m py_compile package/contents/code/fetch.py
+
+  qml:
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - run: pacman -Syu --noconfirm --needed qt6-declarative plasma-workspace libplasma kirigami kcmutils make >/dev/null
+      - run: make lint
