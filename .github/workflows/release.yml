@@ -21,7 +21,9 @@ jobs:
       - run: TZ=Asia/Kolkata node --test tests/limits.test.mjs
       - run: python3 -m pytest -q tests/fetch_test.py
       - name: Version matches the tag
-        run: test "v$(sed -n 's/.*"Version": "\(.*\)".*/\1/p' package/metadata.json)" = "$GITHUB_REF_NAME"
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("package/metadata.json"))["KPlugin"]["Version"])')
+          test "v$version" = "$GITHUB_REF_NAME"
       - run: make package
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with: { name: plasmoid, path: dist/*.plasmoid }
