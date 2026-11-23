@@ -251,6 +251,9 @@ PlasmoidItem {
     }
 
     preferredRepresentation: compactRepresentation
+    // On the desktop or in a big window, show the popup's content directly
+    switchWidth: Kirigami.Units.gridUnit * 16
+    switchHeight: Kirigami.Units.gridUnit * 12
     compactRepresentation: CompactView {}
     fullRepresentation: FullView {}
 
