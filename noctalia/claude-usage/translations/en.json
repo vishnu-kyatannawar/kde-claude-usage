@@ -1,0 +1,44 @@
+{
+  "settings": {
+    "number_mode": {
+      "label": "Show",
+      "options": { "used": "Percent used", "left": "Percent left" }
+    },
+    "color_enabled": { "label": "Colour by pace (green / amber / red)" },
+    "show_limits": {
+      "label": "Week and model limits in the bar",
+      "options": { "auto": "Only when amber or red", "always": "Always" }
+    },
+    "pace_hours": {
+      "label": "Weekly pace counts",
+      "description": "Which hours of the week count when judging the weekly pace",
+      "options": { "work": "Working hours only", "all": "All hours", "budget": "90/10 budget: Mon–Fri 90%, weekend 10%" }
+    },
+    "work_days": {
+      "label": "Working days",
+      "description": "Day names: mon, tue, wed, thu, fri, sat, sun"
+    },
+    "work_start": { "label": "Working hours start (hour, 0–23)" },
+    "work_end": { "label": "Working hours end (hour, 1–24)" },
+    "amber_at": {
+      "label": "Amber at (%)",
+      "description": "Amber when a limit ends its window at or above this"
+    },
+    "model_colour": {
+      "label": "A used-up model limit colours the icon at most",
+      "options": { "amber": "Amber", "red": "Red" }
+    },
+    "countdown_mode": {
+      "label": "Countdown",
+      "options": { "always": "Always", "alert": "Only when amber or red", "never": "Never" }
+    },
+    "time_style": {
+      "label": "Countdown as",
+      "options": { "remaining": "Time left (1h50m)", "clock": "Clock time (1:30 PM)" }
+    },
+    "refresh_minutes": {
+      "label": "Refresh every (minutes)",
+      "description": "Once a minute draws HTTP 429 from Anthropic; 5 is the default"
+    }
+  }
+}

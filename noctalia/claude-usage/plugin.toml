@@ -1,0 +1,131 @@
+# Claude Usage for the Noctalia shell: the KDE widget's bar item and popup, from the same rules (limits.js) and
+# fetcher (fetch.py). `make install-noctalia` copies this folder and those two files to
+# ~/.local/share/noctalia/plugins/claude-usage/.
+id = "vishnu-kyatannawar/claude-usage"
+name = "Claude Usage"
+version = "0.1.0"
+plugin_api = 42
+author = "vishnu-kyatannawar"
+license = "MIT"
+icon = "gauge"
+description = "Claude plan limits (session, week, model) coloured by whether you're on track to reach the reset."
+tags = ["claude", "usage"]
+dependencies = ["node", "python"]
+
+[[setting]]
+key = "number_mode"
+type = "select"
+label_key = "settings.number_mode.label"
+default = "used"
+options = [{ value = "used", label_key = "settings.number_mode.options.used" }, { value = "left", label_key = "settings.number_mode.options.left" }]
+
+[[setting]]
+key = "color_enabled"
+type = "bool"
+label_key = "settings.color_enabled.label"
+default = true
+
+[[setting]]
+key = "show_limits"
+type = "select"
+label_key = "settings.show_limits.label"
+default = "auto"
+options = [{ value = "auto", label_key = "settings.show_limits.options.auto" }, { value = "always", label_key = "settings.show_limits.options.always" }]
+
+[[setting]]
+key = "pace_hours"
+type = "select"
+label_key = "settings.pace_hours.label"
+description_key = "settings.pace_hours.description"
+default = "work"
+options = [
+  { value = "work", label_key = "settings.pace_hours.options.work" },
+  { value = "all", label_key = "settings.pace_hours.options.all" },
+  { value = "budget", label_key = "settings.pace_hours.options.budget" },
+]
+
+[[setting]]
+key = "work_days"
+type = "string_list"
+label_key = "settings.work_days.label"
+description_key = "settings.work_days.description"
+default = ["mon", "tue", "wed", "thu", "fri"]
+visible_when = { key = "pace_hours", values = ["work"] }
+
+[[setting]]
+key = "work_start"
+type = "int"
+label_key = "settings.work_start.label"
+default = 9
+min = 0
+max = 23
+visible_when = { key = "pace_hours", values = ["work"] }
+
+[[setting]]
+key = "work_end"
+type = "int"
+label_key = "settings.work_end.label"
+default = 19
+min = 1
+max = 24
+visible_when = { key = "pace_hours", values = ["work"] }
+
+[[setting]]
+key = "amber_at"
+type = "int"
+label_key = "settings.amber_at.label"
+description_key = "settings.amber_at.description"
+default = 95
+min = 50
+max = 100
+
+[[setting]]
+key = "model_colour"
+type = "select"
+label_key = "settings.model_colour.label"
+default = "amber"
+options = [{ value = "amber", label_key = "settings.model_colour.options.amber" }, { value = "red", label_key = "settings.model_colour.options.red" }]
+
+[[setting]]
+key = "countdown_mode"
+type = "select"
+label_key = "settings.countdown_mode.label"
+default = "always"
+options = [
+  { value = "always", label_key = "settings.countdown_mode.options.always" },
+  { value = "alert", label_key = "settings.countdown_mode.options.alert" },
+  { value = "never", label_key = "settings.countdown_mode.options.never" },
+]
+
+[[setting]]
+key = "time_style"
+type = "select"
+label_key = "settings.time_style.label"
+default = "remaining"
+options = [{ value = "remaining", label_key = "settings.time_style.options.remaining" }, { value = "clock", label_key = "settings.time_style.options.clock" }]
+
+[[setting]]
+key = "refresh_minutes"
+type = "int"
+label_key = "settings.refresh_minutes.label"
+description_key = "settings.refresh_minutes.description"
+default = 5
+min = 1
+max = 60
+
+[[service]]
+id = "poll"
+entry = "service.luau"
+
+[[widget]]
+id = "usage"
+entry = "widget.luau"
+
+[[panel]]
+id = "popup"
+entry = "panel.luau"
+width = 380
+height = "content"
+max_height = 620
+placement = "attached"
+open_near_click = true

@@ -44,6 +44,31 @@ them. The endpoint is undocumented and may change or stop working at any time.
 
 Needs: Plasma 6, Python 3, and [Claude Code](https://claude.com/claude-code) signed in with a Claude subscription.
 
+## Noctalia (niri and other Wayland compositors)
+
+The same widget for the [Noctalia](https://noctalia.dev) shell (5.8 or later): the bar item (gauge, session %,
+amber/red limits, countdown) and, on click, the popup with the verdict, every limit, Refresh and Sign in…. It lives in
+`noctalia/claude-usage/`, a Noctalia plugin. Its Luau entries only draw; `view.mjs` (node) loads the same `limits.js`
+and runs the same `fetch.py`, so both widgets apply the same rules. Settings are the Plasma widget's, under
+**Settings → Plugins → Claude Usage**.
+
+```sh
+make install-noctalia   # copy it to ~/.local/share/noctalia/plugins/claude-usage and enable it
+```
+
+Then add **Claude Usage** to a bar in Noctalia's settings, or in a file in `~/.config/noctalia/`:
+
+```toml
+[widget.claude-usage]
+type = "vishnu-kyatannawar/claude-usage:usage"
+
+[bar.default]
+end = ["claude-usage", "tray", "notifications", "network", "volume", "battery", "control-center", "session"]
+```
+
+Needs Noctalia, Node.js and Python 3 on `PATH`. The plugin keeps its last numbers in Noctalia's plugin data folder
+(`~/.local/state/noctalia/plugins/data/vishnu-kyatannawar/claude-usage/state.json`), never the token.
+
 ## Install
 
 From a release: download `kde-claude-usage-VERSION.plasmoid`, then
@@ -58,9 +83,10 @@ to the panel. Settings: right-click the widget → **Configure Claude Usage…**
 ## Develop
 
 ```sh
-make test     # limits.js scenarios (node, the cases from gnome-claude-usage plus 90/10) and fetch.py (pytest)
-make lint     # qmllint + py_compile
+make test     # limits.js scenarios (node, the cases from gnome-claude-usage plus 90/10), the Noctalia view, fetch.py (pytest)
+make lint     # qmllint + py_compile + node --check
 make install  # install or upgrade for this user; then restart plasmashell or re-add the widget
+make install-noctalia  # the Noctalia plugin; Noctalia reloads it by itself
 plasmawindowed io.github.vishnu_kyatannawar.claudeusage   # run it in a window
 ```
 

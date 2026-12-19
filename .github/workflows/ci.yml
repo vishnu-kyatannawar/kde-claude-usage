@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: "22"
       - run: sudo apt-get update && sudo apt-get install -y python3-pytest
-      - run: TZ=Asia/Kolkata node --test tests/limits.test.mjs
+      - run: TZ=Asia/Kolkata node --test tests/limits.test.mjs tests/noctalia.test.mjs
       - run: python3 -m pytest -q tests/fetch_test.py
       - run: python3 -m py_compile package/contents/code/fetch.py
 
