@@ -29,5 +29,5 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - run: pacman -Syu --noconfirm --needed qt6-declarative plasma-workspace libplasma kirigami kcmutils make >/dev/null
+      - run: pacman -Syu --noconfirm --needed qt6-declarative plasma-workspace libplasma kirigami kcmutils make nodejs >/dev/null
       - run: make lint
