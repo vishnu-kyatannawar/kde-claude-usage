@@ -1,4 +1,5 @@
-"""Tests for package/contents/code/fetch.py: the token never reaches the output; every failure has a kind."""
+"""Tests for package/contents/code/fetch.py: the token never reaches the output; every failure has a kind; the
+freshest valid login is used."""
 
 import importlib.util
 import io
@@ -141,3 +142,68 @@ def test_output_never_contains_the_token(creds, monkeypatch, capsys, case):
     assert SECRET not in out
     parsed = json.loads(out)
     assert parsed["ok"] is ("body" in case)
+
+
+# Which login is used: Claude Code renews only the config folder it runs with, so ~/.claude can expire while a
+# ~/.claude-infinitary-* folder holds a fresh login for the same account (the widget asked to sign in daily).
+ACCOUNT = "4f1c2a9e-0d3b-4c6e-9a51-7b8e2f6d1c30"
+OTHER_ACCOUNT = "b7d0e3f2-6a1c-4e59-8f24-1c9a7e3b5d82"
+
+
+@pytest.fixture
+def home(tmp_path, monkeypatch):
+    monkeypatch.delenv("CLAUDE_USAGE_CREDENTIALS", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+
+    def login(folder, token, expires_in, account=ACCOUNT):
+        d = tmp_path / folder
+        d.mkdir()
+        (d / ".credentials.json").write_text(json.dumps({"claudeAiOauth": {
+            "accessToken": token, "refreshToken": "sk-ant-ort01-refresh", "expiresAt": int((time.time() + expires_in) * 1000),
+            "scopes": ["user:inference", "user:profile"], "subscriptionType": "max", "accountUuid": account}}))
+        return d / ".credentials.json"
+
+    return login
+
+
+def sent_token():
+    seen = {}
+    fetch.fetch(time.time(), opener(RESPONSE, seen=seen))
+    return seen["headers"]["Authorization"].removeprefix("Bearer ")
+
+
+def test_expired_claude_folder_falls_back_to_a_valid_infinitary_login(home):
+    home(".claude", "sk-ant-oat01-home-expired", -3600)
+    home(".claude-infinitary-01863cfd", "sk-ant-oat01-infinitary", 5 * 3600)
+    assert sent_token() == "sk-ant-oat01-infinitary"
+
+
+def test_latest_expiry_wins_and_the_claude_folders_account_comes_first(home):
+    home(".claude", "sk-ant-oat01-home", 3600)
+    home(".claude-infinitary-aaaa", "sk-ant-oat01-same-later", 7 * 3600)
+    home(".claude-infinitary-bbbb", "sk-ant-oat01-other-latest", 8 * 3600, account=OTHER_ACCOUNT)
+    assert sent_token() == "sk-ant-oat01-same-later"
+
+
+def test_another_account_is_used_when_the_claude_folders_account_has_no_valid_login(home):
+    home(".claude", "sk-ant-oat01-home-expired", -60)
+    home(".claude-infinitary-bbbb", "sk-ant-oat01-other", 3600, account=OTHER_ACCOUNT)
+    assert sent_token() == "sk-ant-oat01-other"
+
+
+def test_every_login_expired_asks_to_sign_in_without_a_request(home):
+    home(".claude", "sk-ant-oat01-home-expired", -60)
+    home(".claude-infinitary-01863cfd", "sk-ant-oat01-infinitary-expired", -10)
+    seen = {}
+    with pytest.raises(fetch.UsageError) as e:
+        fetch.fetch(time.time(), opener(RESPONSE, seen=seen))
+    assert (e.value.kind, str(e.value), seen) == ("auth", fetch.EXPIRED, {})
+
+
+def test_credentials_override_is_the_only_file_read(home, monkeypatch):
+    override = home("elsewhere", "sk-ant-oat01-override-expired", -60)
+    home(".claude-infinitary-01863cfd", "sk-ant-oat01-infinitary", 3600)
+    monkeypatch.setenv("CLAUDE_USAGE_CREDENTIALS", str(override))
+    with pytest.raises(fetch.UsageError) as e:
+        fetch.fetch(time.time(), opener(RESPONSE))
+    assert str(e.value) == fetch.EXPIRED

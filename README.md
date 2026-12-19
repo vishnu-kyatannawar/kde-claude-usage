@@ -33,8 +33,11 @@ real time and also your last 30 minutes. Weekly limits count, by your choice:
 ## How it gets the numbers
 
 `package/contents/code/fetch.py` calls `https://api.anthropic.com/api/oauth/usage` (the endpoint Claude Code's
-`/usage` uses) with the OAuth token Claude Code stores in `~/.claude/.credentials.json`. The token is read in that
-process for each request and sent only to `api.anthropic.com`; it is never passed as an argument, printed or
+`/usage` uses) with the OAuth token Claude Code stores in `~/.claude/.credentials.json`. Claude Code renews only the
+config folder it runs with, so the helper also reads each `~/.claude-infinitary-*/.credentials.json` (Claude Code run
+with `CLAUDE_CONFIG_DIR` by the Infinitary app) and uses the login that stays valid longest, preferring the account
+signed in to `~/.claude`. Set `CLAUDE_USAGE_CREDENTIALS` to a credentials file to use that file alone. The token is read
+in that process for each request and sent only to `api.anthropic.com`; it is never passed as an argument, printed or
 stored, and never renewed (only Claude Code renews it — open Claude Code, or use Sign in…). The helper prints only
 the plan-limit percentages and reset times; the widget keeps the last of those in its config so a restart shows
 them. The endpoint is undocumented and may change or stop working at any time.

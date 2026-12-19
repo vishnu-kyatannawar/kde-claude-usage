@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+- No daily "login expired" when `~/.claude`'s login has lapsed but a `~/.claude-infinitary-*` folder holds a valid
+  one: `fetch.py` uses whichever login stays valid longest, preferring `~/.claude`'s account.
+
 ## [0.1.0] - 2026-11-23
 
 ### Added

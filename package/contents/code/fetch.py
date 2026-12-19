@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Fetch Claude plan usage for the Plasma widget and print it as one line of JSON.
 
-Reads Claude Code's login from ~/.claude/.credentials.json (claudeAiOauth.accessToken), calls the endpoint Claude
-Code's /usage uses, and prints only the plan-limit numbers:
+Reads Claude Code's login (claudeAiOauth.accessToken) from ~/.claude/.credentials.json and from each
+~/.claude-infinitary-*/.credentials.json, uses the one valid longest (from ~/.claude's account when it has one), calls
+the endpoint Claude Code's /usage uses, and prints only the plan-limit numbers:
 
     {"ok": true, "data": {"five_hour": {"utilization": 9.0, "resets_at": "..."}, ..., "limits": [...]}}
     {"ok": false, "kind": "offline|unreachable|auth|ratelimit|server", "message": "...", "retryAfter": 30}
@@ -14,6 +15,7 @@ reads every outcome the same way. Error kinds follow xixas/gnome-claude-usage PO
 
 from __future__ import annotations
 
+import glob
 import json
 import os
 import re
@@ -36,23 +38,51 @@ class UsageError(Exception):
         self.retry_after = retry_after
 
 
-def credentials_path() -> str:
-    return os.environ.get("CLAUDE_USAGE_CREDENTIALS") or os.path.join(os.path.expanduser("~"), ".claude", ".credentials.json")
+def credentials_paths() -> list[str]:
+    """$CLAUDE_USAGE_CREDENTIALS alone; otherwise ~/.claude's file first, then each ~/.claude-infinitary-* folder's.
+
+    Claude Code renews only the config folder it runs with, and its login expires after hours. The Infinitary app runs
+    Claude Code with CLAUDE_CONFIG_DIR=~/.claude-infinitary-<id>, so that folder stays signed in while ~/.claude,
+    renewed only by a plain `claude` run, expires.
+    """
+    override = os.environ.get("CLAUDE_USAGE_CREDENTIALS")
+    if override:
+        return [override]
+    home = os.path.expanduser("~")
+    return [os.path.join(home, ".claude", ".credentials.json")] + sorted(
+        glob.glob(os.path.join(glob.escape(home), ".claude-infinitary-*", ".credentials.json")))
+
+
+def read_login(path: str) -> dict | None:
+    try:
+        with open(path) as fh:
+            oauth = (json.load(fh) or {}).get("claudeAiOauth")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return oauth if isinstance(oauth, dict) else {}
 
 
 def read_token(now: float) -> str:
-    try:
-        with open(credentials_path()) as fh:
-            oauth = (json.load(fh) or {}).get("claudeAiOauth") or {}
-    except (OSError, ValueError):
-        raise UsageError("auth", "Claude Code is not installed or not signed in.") from None
-    token = oauth.get("accessToken")
-    if not token:
+    paths = credentials_paths()
+    logins = [read_login(p) for p in paths]
+    found = [o for o in logins if o is not None]
+    if not found:
+        raise UsageError("auth", "Claude Code is not installed or not signed in.")
+    signed_in = [o for o in found if o.get("accessToken")]
+    if not signed_in:
         raise UsageError("auth", "Claude Code is not signed in.")
-    expires = oauth.get("expiresAt")
-    if isinstance(expires, int | float) and expires / 1000 <= now:
+
+    def expires(o) -> float | None:
+        e = o.get("expiresAt")
+        return e / 1000 if isinstance(e, int | float) and not isinstance(e, bool) else None
+
+    # A login without expiresAt is used as before (the API judges it) but ranks below any with a known expiry.
+    valid = [o for o in signed_in if expires(o) is None or expires(o) > now]
+    if not valid:
         raise UsageError("auth", EXPIRED)
-    return token
+    account = (logins[0] or {}).get("accountUuid")
+    same = [o for o in valid if account and o.get("accountUuid") == account]
+    return max(same or valid, key=lambda o: expires(o) or 0)["accessToken"]
 
 
 def network_up() -> bool:
